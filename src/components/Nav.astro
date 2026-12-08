@@ -1,0 +1,103 @@
+---
+// Links point at sections/pages that will exist later.
+const links = [
+  { label: 'About', href: '#about' },
+  { label: 'Events', href: '#events' },
+  { label: 'Team', href: '#team' },
+  { label: 'Resources', href: '#resources' },
+];
+---
+
+<header class="nav">
+  <a class="wordmark" href="/" aria-label="AWS Student Builder Group — home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        d="M10.5 22a5 5 0 0 1-.6-9.96A7 7 0 0 1 23.4 14 4 4 0 0 1 22 22h-4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"></path>
+    </svg>
+    <span>Student Builder Group</span>
+  </a>
+
+  <nav aria-label="Primary">
+    <ul>
+      {links.map((l) => (
+        <li><a href={l.href}>{l.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <a class="pill" href="#join">Join</a>
+</header>
+
+<style>
+  .nav {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 3vw, 40px);
+    padding: clamp(18px, 2.4vw, 28px) var(--gutter) 0;
+    font-size: 13.5px;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(18px, 2.6vw, 36px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--ink-soft);
+    transition: color 0.2s;
+  }
+
+  nav a:hover {
+    color: var(--ink);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 500;
+    transition: transform 0.25s var(--ease-out), background 0.2s;
+  }
+
+  .pill:hover {
+    transform: translateY(-1px);
+    background: #1c2029;
+  }
+
+  @media (max-width: 720px) {
+    .nav {
+      justify-content: space-between;
+    }
+    nav {
+      display: none;
+    }
+  }
+</style>

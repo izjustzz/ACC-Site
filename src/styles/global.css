@@ -1,0 +1,74 @@
+/* ---------- Design tokens ---------- */
+:root {
+  /* Surfaces */
+  --page: #e4e6ea;
+  --card: #fbfbfa;
+  --card-edge: rgba(11, 13, 18, 0.06);
+
+  /* Ink */
+  --ink: #0b0d12;
+  --ink-soft: #4a4f58;
+  --ink-muted: #a4a8b0;
+  --ink-faint: #c9ccd2;
+
+  /* Brand accents (from the club colorsets) */
+  --navy: #003181;
+  --blue: #2074d5;
+  --mint: #9ffcea;
+  --green: #38ef7d;
+  --teal: #2ed2a8;
+
+  /* Type */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Layout */
+  --frame: clamp(10px, 1.6vw, 24px);
+  --radius-card: clamp(18px, 2vw, 28px);
+  --gutter: clamp(16px, 3vw, 40px);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

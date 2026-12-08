@@ -1,0 +1,287 @@
+---
+import Nav from './Nav.astro';
+import Sparkle from './Sparkle.astro';
+import ServiceStrip from './ServiceStrip.astro';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="cloud" data-particle-cloud aria-hidden="true"></canvas>
+
+  <!-- Sparkles are placed relative to the cloud by the script (data-sx / data-sy, in cloud units). -->
+  <Sparkle class="spark s1" style="--d: 1.6s" />
+  <Sparkle class="spark s2" style="--d: 2.1s" />
+  <Sparkle class="spark s3" style="--d: 2.5s" />
+  <Sparkle class="spark s4" style="--d: 1.9s" />
+
+  <Nav />
+
+  <div class="stage">
+    <div class="copy" data-cloud-clearing>
+      <h1 id="hero-title">
+        <span class="line muted">Build in the cloud.</span>
+        <span class="line">Together.</span>
+      </h1>
+      <p class="lede">
+        A student community for learning AWS, working on real projects, and getting certified -
+        no experience required.
+      </p>
+      <a class="cta" href="#join">
+        <span>Start building</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg
+        >
+      </a>
+    </div>
+
+    <div class="meta meta-left">
+      <span>01 — Learn</span>
+      <span>02 — Build</span>
+      <span>03 — Certify</span>
+    </div>
+    <div class="meta meta-right">
+      <span>Washington, DC</span>
+      <span>38.8997° N · 77.0486° W</span>
+    </div>
+  </div>
+
+  <ServiceStrip />
+</section>
+
+<script>
+  import { mountParticleCloud } from '../scripts/particle-cloud';
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-particle-cloud]');
+  if (canvas) mountParticleCloud(canvas);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    margin: var(--frame);
+    min-height: calc(100svh - 2 * var(--frame));
+    min-height: max(620px, calc(100svh - 2 * var(--frame)));
+    border-radius: var(--radius-card);
+    background:
+      radial-gradient(120% 80% at 50% 55%, #fff 0%, var(--card) 60%, #f4f5f4 100%);
+    box-shadow:
+      0 0 0 1px var(--card-edge),
+      0 30px 60px -40px rgba(11, 13, 18, 0.25);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .cloud {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    touch-action: pan-y;
+  }
+
+  /* ---- Sparkles ---- */
+  :global(.spark) {
+    position: absolute;
+    z-index: 1;
+    width: 22px;
+    height: 22px;
+    color: var(--ink);
+    left: var(--x, -100px);
+    top: var(--y, -100px);
+    translate: -50% -50%;
+    opacity: 0;
+    pointer-events: none;
+    animation:
+      spark-in 0.9s var(--ease-out) var(--d) forwards,
+      twinkle 4.5s ease-in-out calc(var(--d) + 1s) infinite;
+  }
+  :global(.spark.s2) {
+    width: 16px;
+    height: 16px;
+    color: var(--blue);
+  }
+  :global(.spark.s3) {
+    width: 13px;
+    height: 13px;
+  }
+  :global(.spark.s4) {
+    width: 18px;
+    height: 18px;
+    color: var(--teal);
+  }
+
+  @keyframes spark-in {
+    from {
+      opacity: 0;
+      scale: 0.2;
+      rotate: -45deg;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      scale: 1;
+    }
+    50% {
+      scale: 0.72;
+    }
+  }
+
+  /* ---- Copy ---- */
+  .stage {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    padding: 0 var(--gutter);
+    pointer-events: none;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 640px;
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(38px, 6.2vw, 76px);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+
+  .line {
+    display: block;
+    opacity: 0;
+    translate: 0 0.35em;
+    filter: blur(6px);
+    animation: rise 1.1s var(--ease-out) forwards;
+    animation-delay: 0.9s;
+  }
+
+  .line + .line {
+    animation-delay: 1.05s;
+  }
+
+  .muted {
+    color: var(--ink-muted);
+  }
+
+  .lede {
+    max-width: 30em;
+    margin: clamp(14px, 1.6vw, 20px) 0 0;
+    font-size: clamp(14px, 1.2vw, 15.5px);
+    color: var(--ink-soft);
+    opacity: 0;
+    animation: rise 1s var(--ease-out) 1.25s forwards;
+  }
+
+  .cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: clamp(22px, 2.6vw, 32px);
+    height: 46px;
+    padding: 0 22px 0 24px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 500;
+    opacity: 0;
+    animation: rise 1s var(--ease-out) 1.4s forwards;
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .cta svg {
+    width: 16px;
+    height: 16px;
+    transition: translate 0.35s var(--ease-out);
+  }
+
+  .cta:hover {
+    transform: translateY(-2px);
+    background: #1c2029;
+  }
+  .cta:hover svg {
+    translate: 3px 0;
+  }
+
+  @keyframes rise {
+    to {
+      opacity: 1;
+      translate: 0 0;
+      filter: blur(0);
+    }
+  }
+
+  /* ---- Corner meta (editorial micro-type) ---- */
+  .meta {
+    position: absolute;
+    bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    opacity: 0;
+    animation: rise 1s var(--ease-out) 1.7s forwards;
+  }
+  .meta-left {
+    left: var(--gutter);
+  }
+  .meta-right {
+    right: var(--gutter);
+    text-align: right;
+  }
+
+  @media (max-width: 720px) {
+    .stage {
+      align-items: end;
+      padding-bottom: 64px;
+    }
+    .meta-right {
+      display: none;
+    }
+    .meta-left {
+      flex-direction: row;
+      justify-content: center;
+      gap: 14px;
+      left: 0;
+      right: 0;
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line,
+    .lede,
+    .cta,
+    .meta,
+    :global(.spark) {
+      animation: none;
+      opacity: 1;
+      translate: none;
+      filter: none;
+    }
+    :global(.spark) {
+      translate: -50% -50%;
+    }
+  }
+</style>
