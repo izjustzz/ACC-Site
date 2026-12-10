@@ -29,19 +29,14 @@ Note: the club was previously called "Cloud Club". The domain still says that; t
 - Brand colors (navy `#003181`, blue `#2074D5`, mint `#9FFCEA`, green `#38EF7D`, teal) are **accents only**, not fills. Prioritize aesthetics over strict brand rules.
 - **Avoid trendy "AI-looking" effects** — no glows under buttons, no rainbow/gradient blobs. The user rejected the button glow.
 - **Logos:** the robot mascot (`public/brand/mark.png`, transparent) is the nav/footer mark and favicon; the round "AWS Builder Group" badge is used for the apple-touch icon and the share image (`public/og.jpg`). Full-size originals live in the git-ignored `Logos/` folder.
-- Nav links and CTAs are placeholders (`#about`, `#join`, …) until those pages exist.
 - Always check changes at desktop and mobile (375px) widths.
 
 ## Git & deploy
-- Repo: `izjustzz/ACC-Site`. Work happens on **`redesign`**. **`main` is the live old site — don't push to it** until the user decides to go live.
-- `.github/workflows/deploy.yml` builds with `withastro/action` and deploys to Pages on push to `main` only.
+- Repo: `izjustzz/ACC-Site`. The new site went **live on 2026-12-10**: `main` now holds it and deploys to gwuawscloudclub.com. The old site is backed up on the `old-site` branch.
+- Work happens on **`redesign`**; publish with `git push origin redesign:main` (add `--force` only if histories diverge again). Pushing to `main` deploys immediately.
+- `.github/workflows/deploy.yml` builds with `withastro/action` and deploys to Pages on push to `main`, on manual run, and daily at 11:00 UTC (to pick up new Meetup events).
 - The user handles git themselves in VS Code — give step-by-step instructions rather than committing/pushing unless asked.
-- Go-live steps (when the user is ready):
-  1. On GitHub, create an `old-site` branch from `main` as a backup.
-  2. Repo Settings → Pages → Source → **GitHub Actions**.
-  3. `git push origin redesign:main --force` (histories are unrelated, so a normal merge/PR won't work).
-  4. Confirm the Actions run goes green.
 
 ## Working with the user
 - Discuss and agree on direction before building anything substantial.
-- Build one section at a time; the hero is done, the rest of the home page is next.
+- Build one section at a time. Live pages: home (hero only), About, Events. The rest of the home page is still to come.

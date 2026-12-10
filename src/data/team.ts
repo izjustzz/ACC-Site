@@ -27,13 +27,15 @@ export type Member = {
 };
 
 export type Group = {
-  label: string;
+  label: string; // plain-text name, used for screen readers
+  title: [muted: string, strong: string]; // two-tone heading: grey line, then black line
   members: Member[];
 };
 
 export const team: Group[] = [
   {
-    label: 'Executive board, 2026–27',
+    label: 'Executive board, 2026-27',
+    title: ['Executive board,', '2026-27.'],
     members: [
       {
         name: 'Chris Enriquez',
