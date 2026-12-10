@@ -1,0 +1,89 @@
+---
+import type { MeetupEvent } from '../../lib/meetup';
+import { monthShort, dayNum, weekdayShort, timeRange } from '../../lib/meetup';
+
+interface Props {
+  event: MeetupEvent;
+}
+const { event: e } = Astro.props;
+---
+
+<li>
+  <a class="row" href={e.url} target="_blank" rel="noopener noreferrer">
+    <span class="micro date">{monthShort(e.start)} {dayNum(e.start)} · {weekdayShort(e.start)}</span>
+    <span class="main">
+      <span class="title">{e.title}</span>
+      <span class="meta">{timeRange(e.start, e.end)}{e.location && ` · ${e.location}`}</span>
+    </span>
+    <span class="micro kind">{e.kind}</span>
+    <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"
+      ><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+    >
+  </a>
+</li>
+
+<style>
+  li {
+    border-bottom: 1px solid var(--ink-faint);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 130px 1fr auto 16px;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 0;
+  }
+  .date {
+    color: var(--ink);
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .kind {
+    color: var(--blue);
+  }
+  .arrow {
+    width: 15px;
+    height: 15px;
+    color: var(--ink-muted);
+    transition:
+      translate 0.3s var(--ease-out),
+      color 0.2s;
+  }
+  .row:hover .arrow {
+    translate: 2px -2px;
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr 16px;
+      gap: 6px 12px;
+    }
+    .date {
+      grid-column: 1;
+    }
+    .main {
+      grid-column: 1;
+    }
+    .kind {
+      grid-column: 1;
+    }
+    .arrow {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+  }
+</style>

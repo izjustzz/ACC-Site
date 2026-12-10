@@ -3,3 +3,8 @@ dist/
 .astro/
 .DS_Store
 .env
+
+# Original e-board photos (optimized copies live in public/team/)
+Eboard/
+Event photos/
+Logos/

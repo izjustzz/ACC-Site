@@ -1,0 +1,123 @@
+---
+import type { MeetupEvent } from '../../lib/meetup';
+import { monthShort, dayNum, weekdayLong, timeRange } from '../../lib/meetup';
+
+interface Props {
+  event: MeetupEvent;
+}
+const { event: e } = Astro.props;
+---
+
+<article class="next">
+  <div class="when">
+    <span class="micro month">{monthShort(e.start)}</span>
+    <span class="day">{dayNum(e.start)}</span>
+    <span class="micro sub">{weekdayLong(e.start)}</span>
+    <span class="micro sub">{timeRange(e.start, e.end)}</span>
+  </div>
+
+  <div class="what">
+    <p class="micro kind">Next up · {e.kind}</p>
+    <h3>{e.title}</h3>
+    {e.location && <p class="where">{e.location}</p>}
+    {e.summary && <p class="summary">{e.summary}</p>}
+    <a class="cta" href={e.url} target="_blank" rel="noopener noreferrer">
+      <span>RSVP on Meetup</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"
+        ><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg
+      >
+    </a>
+  </div>
+</article>
+
+<style>
+  .next {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    border-radius: 18px;
+    background: var(--raised);
+    box-shadow:
+      0 0 0 1px var(--card-edge),
+      0 18px 40px -32px var(--shadow);
+    overflow: hidden;
+  }
+
+  .when {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    padding: 28px 16px;
+    border-right: 1px solid var(--card-edge);
+    background: var(--sunken);
+    text-align: center;
+  }
+  .month {
+    color: var(--blue);
+  }
+  .day {
+    font-size: 72px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    margin: 4px 0 10px;
+  }
+  .sub {
+    color: var(--ink-soft);
+  }
+
+  .what {
+    padding: clamp(24px, 3vw, 36px);
+  }
+  .kind {
+    margin: 0 0 10px;
+    color: var(--blue);
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .where {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .summary {
+    max-width: 40em;
+    margin: 14px 0 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .cta {
+    margin-top: 22px;
+    height: 42px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .next {
+      grid-template-columns: 1fr;
+    }
+    .when {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 4px 10px;
+      padding: 18px 22px;
+      border-right: 0;
+      border-bottom: 1px solid var(--card-edge);
+      text-align: left;
+    }
+    .day {
+      font-size: 40px;
+      margin: 0;
+      order: -1;
+    }
+  }
+</style>

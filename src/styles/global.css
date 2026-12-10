@@ -10,6 +10,15 @@
   --ink-soft: #4a4f58;
   --ink-muted: #a4a8b0;
   --ink-faint: #c9ccd2;
+  --on-ink: #fff; /* text on an ink-filled pill */
+  --ink-hover: #1c2029;
+
+  /* Raised surfaces inside the card (menus, featured cards, placeholders) */
+  --raised: #fff;
+  --sunken: #f3f4f3;
+  --hero-hi: #fff;
+  --hero-lo: #f4f5f4;
+  --shadow: rgba(11, 13, 18, 0.25);
 
   /* Brand accents (from the club colorsets) */
   --navy: #003181;
@@ -28,6 +37,31 @@
   --gutter: clamp(16px, 3vw, 40px);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+/* Dark mode: switched by the nav toggle (data-theme on <html>, saved in localStorage). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #08090b;
+  --card: #121418;
+  --card-edge: rgba(255, 255, 255, 0.07);
+
+  --ink: #eceef1;
+  --ink-soft: #a2a7b0;
+  --ink-muted: #686d77;
+  --ink-faint: #2a2e35;
+  --on-ink: #0b0d12;
+  --ink-hover: #d4d7dd;
+
+  --raised: #191c21;
+  --sunken: #1a1d22;
+  --hero-hi: #181b20;
+  --hero-lo: #0f1114;
+  --shadow: rgba(0, 0, 0, 0.6);
+
+  --blue: #5b9cf0;
 }
 
 /* ---------- Base ---------- */
@@ -71,4 +105,158 @@ a {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ---------- Shared page pieces (About, Events, …) ---------- */
+
+/* Framed white card that holds an inner page. */
+.page-card {
+  display: block;
+  margin: var(--frame);
+  padding-bottom: clamp(28px, 4vw, 56px);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-edge),
+    0 30px 60px -40px var(--shadow);
+}
+
+/* Centered intro: eyebrow, two-tone headline, lede. */
+.page-intro {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(64px, 9vw, 120px) var(--gutter) clamp(40px, 6vw, 80px);
+  text-align: center;
+}
+
+/* Tiny uppercase mono micro-type. */
+.micro {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  margin: 0 0 18px;
+  color: var(--ink-soft);
+}
+
+.display {
+  margin: 0;
+  font-size: clamp(36px, 5.6vw, 68px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.display > span {
+  display: block;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.lede {
+  max-width: 32em;
+  margin: clamp(14px, 1.6vw, 20px) auto 0;
+  font-size: clamp(14px, 1.2vw, 15.5px);
+  color: var(--ink-soft);
+}
+
+/* Inline "label value" facts under an intro. */
+.spec {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px clamp(20px, 3vw, 40px);
+  margin: clamp(24px, 3vw, 36px) 0 0;
+}
+.spec div {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+}
+.spec dt {
+  color: var(--ink-muted);
+  line-height: 19px;
+}
+.spec dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Content column inside a page card. */
+.page-section {
+  max-width: calc(760px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.page-section + .page-section {
+  margin-top: clamp(48px, 6vw, 88px);
+}
+
+/* Section header: mono label left, count/meta right, hairline below. */
+.section-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 clamp(18px, 2vw, 24px);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink-faint);
+  color: var(--ink);
+}
+.section-label .count {
+  color: var(--ink-muted);
+}
+
+/* Black pill button with arrow. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 22px 0 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 0.35s var(--ease-out);
+}
+.cta svg {
+  width: 16px;
+  height: 16px;
+  transition: translate 0.35s var(--ease-out);
+}
+.cta:hover {
+  transform: translateY(-2px);
+  background: var(--ink-hover);
+}
+.cta:hover svg {
+  translate: 3px 0;
+}
+
+/* Underlined mono text link with ↗ arrow. */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink-faint);
+  transition: border-color 0.2s;
+}
+.text-link svg {
+  width: 13px;
+  height: 13px;
+  transition: translate 0.3s var(--ease-out);
+}
+.text-link:hover {
+  border-color: var(--ink);
+}
+.text-link:hover svg {
+  translate: 2px -2px;
 }

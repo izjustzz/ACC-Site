@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Rebuild daily so new Meetup events show up on the Events page.
+  schedule:
+    - cron: '0 11 * * *' # 11:00 UTC ≈ 6–7 AM in DC
   workflow_dispatch:
 
 permissions:

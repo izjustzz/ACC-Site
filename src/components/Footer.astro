@@ -1,0 +1,129 @@
+---
+import { NAV_LINKS, INSTAGRAM_URL, MEETUP_URL } from '../data/links';
+
+const year = new Date().getFullYear();
+const follow = [
+  { label: 'Instagram', href: INSTAGRAM_URL },
+  { label: 'Meetup', href: MEETUP_URL },
+];
+---
+
+<footer class="footer">
+  <div class="top">
+    <div class="about">
+      <a class="wordmark" href="/">
+        <img class="mark" src="/brand/mark.png" alt="" width="28" height="28" />
+        <span>AWS Student Builder Group</span>
+      </a>
+      <p>
+        A student organization at the George Washington University, in partnership with Amazon
+        Web Services.
+      </p>
+    </div>
+
+    <nav class="cols" aria-label="Footer">
+      <div>
+        <h2 class="micro">Site</h2>
+        <ul>
+          {NAV_LINKS.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                target={l.external ? '_blank' : undefined}
+                rel={l.external ? 'noopener noreferrer' : undefined}>{l.label}</a
+              >
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="micro">Follow</h2>
+        <ul>
+          {follow.map((l) => (
+            <li><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="bottom micro">
+    <span>© {year} AWS Student Builder Group</span>
+    <span>Foggy Bottom · Washington, DC</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding: clamp(28px, 4vw, 44px) calc(var(--frame) + var(--gutter)) clamp(20px, 3vw, 28px);
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .mark {
+    width: 28px;
+    height: 28px;
+    display: block;
+  }
+
+  .about p {
+    max-width: 30em;
+    margin: 10px 0 0;
+    line-height: 1.55;
+  }
+
+  .cols {
+    display: flex;
+    gap: clamp(40px, 6vw, 88px);
+  }
+  h2 {
+    margin: 0 0 12px;
+    color: var(--ink-muted);
+  }
+  ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cols a {
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+  .cols a:hover {
+    color: var(--blue);
+  }
+
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 24px;
+    flex-wrap: wrap;
+    margin-top: clamp(28px, 4vw, 44px);
+    padding-top: 16px;
+    border-top: 1px solid var(--ink-faint);
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 720px) {
+    .top {
+      flex-direction: column;
+      gap: 28px;
+    }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import MemberCard from '../components/MemberCard.astro';
+import ClosingBand from '../components/ClosingBand.astro';
+import { team } from '../data/team';
+import { JOIN_URL, INSTAGRAM_URL } from '../data/links';
+
+let n = 0; // running number across groups
+const groups = team.map((g) => ({ ...g, members: g.members.map((m) => ({ m, i: ++n })) }));
+---
+
+<Base
+  title="About · AWS Student Builder Group"
+  description="Meet the students who run the AWS Student Builder Group at GWU."
+>
+  <main class="page-card">
+    <Nav />
+
+    <header class="page-section intro">
+      <h1>About</h1>
+      <p>
+        AWS Student Builder Group is a GWU student organization. We learn AWS by building projects
+        together, run about four events a semester, and help members study for AWS certifications.
+      </p>
+      <p>
+        We started in January 2026 and grew to 100 members in our first semester.
+      </p>
+    </header>
+
+    <div id="team">
+      {groups.map((g) => (
+        <section class="page-section" aria-label={g.label}>
+          <h2 class="board-heading">{g.label}</h2>
+          <div class="grid">
+            {g.members.map(({ m, i }) => <MemberCard member={m} index={i} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <ClosingBand
+      id="join"
+      muted="Want to be on this page?"
+      line="Come build with us."
+      href={JOIN_URL}
+      label="Join the group"
+    >
+      <p class="closing-links">
+        <a class="text-link micro" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+          <span>Follow @gwubuilders on Instagram</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+          >
+        </a>
+      </p>
+    </ClosingBand>
+  </main>
+</Base>
+
+<style>
+  .intro {
+    padding-top: clamp(56px, 8vw, 104px);
+    padding-bottom: clamp(40px, 5vw, 64px);
+  }
+  h1 {
+    margin: 0 0 18px;
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .intro p {
+    max-width: 36em;
+    margin: 0;
+    font-size: clamp(15px, 1.3vw, 17px);
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .intro p + p {
+    margin-top: 12px;
+  }
+
+  .board-heading {
+    margin: 0 0 clamp(18px, 2vw, 24px);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink-faint);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 24px);
+  }
+
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

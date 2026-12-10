@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import ClosingBand from '../components/ClosingBand.astro';
+import NextEvent from '../components/events/NextEvent.astro';
+import EventRow from '../components/events/EventRow.astro';
+import PastHighlight from '../components/events/PastHighlight.astro';
+import { getUpcomingEvents, ICAL_URL } from '../lib/meetup';
+import { pastEvents } from '../data/past-events';
+import { MEETUP_URL, INSTAGRAM_URL } from '../data/links';
+
+const upcoming = await getUpcomingEvents();
+const [next, ...later] = upcoming;
+
+const now = new Date();
+const m = now.getMonth();
+const season = `${m <= 4 ? 'Spring' : m <= 6 ? 'Summer' : 'Fall'} ${now.getFullYear()}`;
+const webcal = ICAL_URL.replace(/^https:/, 'webcal:');
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base
+  title="Events · AWS Student Builder Group"
+  description="Workshops, build nights and talks from the AWS Student Builder Group at GWU. RSVP on Meetup."
+>
+  <main class="page-card">
+    <Nav />
+
+    <header class="page-intro">
+      <p class="eyebrow micro">Events · {season}</p>
+      <h1 class="display">
+        <span class="muted">What’s on.</span>
+        <span>Show up, build something.</span>
+      </h1>
+      <p class="lede">
+        Hands-on workshops, build nights and talks, about four a semester. Free and open to every
+        major. RSVPs happen on Meetup.
+      </p>
+      <dl class="spec">
+        <div><dt class="micro">Per semester</dt><dd>~4 events</dd></div>
+        <div><dt class="micro">Cost</dt><dd>Free</dd></div>
+        <div><dt class="micro">Where</dt><dd>Foggy Bottom campus</dd></div>
+      </dl>
+    </header>
+
+    <section class="page-section" aria-labelledby="upcoming-label">
+      <h2 class="section-label micro" id="upcoming-label">
+        <span>Upcoming</span>
+        <span class="count">{pad(upcoming.length)}</span>
+      </h2>
+
+      {next ? (
+        <NextEvent event={next} />
+      ) : (
+        <div class="empty">
+          <p class="micro empty-label">Nothing scheduled yet</p>
+          <p class="empty-text">
+            The next lineup goes up on Meetup first. Follow the group and you’ll hear about it as
+            soon as it’s announced.
+          </p>
+          <a class="text-link micro" href={MEETUP_URL} target="_blank" rel="noopener noreferrer">
+            <span>Follow on Meetup</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"
+              ><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+            >
+          </a>
+        </div>
+      )}
+
+      {later.length > 0 && (
+        <ul class="later">
+          {later.map((e) => <EventRow event={e} />)}
+        </ul>
+      )}
+    </section>
+
+    {pastEvents.length > 0 && (
+      <section class="page-section" aria-labelledby="past-label">
+        <h2 class="section-label micro" id="past-label">
+          <span>Past highlights</span>
+          <span class="count">{pad(pastEvents.length)}</span>
+        </h2>
+        {pastEvents.map((e) => <PastHighlight event={e} />)}
+      </section>
+    )}
+
+    <ClosingBand
+      muted="Never miss one."
+      line="Follow us on Meetup."
+      href={MEETUP_URL}
+      label="Follow on Meetup"
+    >
+      <p class="closing-links">
+        <a class="text-link micro" href={webcal}>
+          <span>Subscribe to the calendar</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+          >
+        </a>
+        <a class="text-link micro" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+          <span>Instagram @gwubuilders</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+          >
+        </a>
+      </p>
+    </ClosingBand>
+  </main>
+</Base>
+
+<style>
+  .later {
+    margin: clamp(16px, 2vw, 24px) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ink-faint);
+  }
+
+  .empty {
+    padding: clamp(28px, 4vw, 44px);
+    border: 1px dashed var(--ink-faint);
+    border-radius: 18px;
+    text-align: center;
+  }
+  .empty-label {
+    margin: 0;
+    color: var(--blue);
+  }
+  .empty-text {
+    max-width: 30em;
+    margin: 10px auto 16px;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+</style>

@@ -1,7 +1,8 @@
 /**
- * Particle cloud — a halftone dot-matrix cloud that condenses into place on
- * load, parts around the hero copy, breathes slowly, and scatters away from
- * the pointer before springing back.
+ * ASCII cloud — a cloud drawn in monospace characters. Each cell picks a glyph
+ * from a density ramp; on load the glyphs rise, scramble and "decode" into
+ * place, then shimmer as a slow wave passes through. The cloud parts around the
+ * hero copy and scatters away from the pointer before springing back.
  *
  * All geometry is described in "cloud units" (cloud width = 1) and mapped to
  * pixels on every layout, so it scales cleanly from phone to ultrawide.
@@ -16,19 +17,34 @@ type Dot = {
   dy: number;
   vx: number;
   vy: number;
-  r: number; // base radius (px)
+  v: number; // density 0–1 (picks the glyph)
   kind: 0 | 1 | 2 | 3 | 4; // 0 ink, 1 halo, 2-4 accents
   delay: number; // intro delay (s)
   phase: number;
 };
 
-const COLORS = {
+const LIGHT = {
   ink: '11, 13, 18',
   halo: '150, 156, 166',
   accents: ['32, 116, 213', '46, 210, 168', '0, 49, 129'], // blue, teal, navy
 };
+// Dark mode: light ink, dimmer halo, and navy swapped for a pale blue so it stays visible.
+const DARK = {
+  ink: '208, 212, 218',
+  halo: '84, 90, 100',
+  accents: ['91, 156, 240', '46, 210, 168', '150, 184, 240'],
+};
+const currentPalette = () => {
+  const c = document.documentElement.dataset.theme === 'dark' ? DARK : LIGHT;
+  return [c.ink, c.halo, ...c.accents];
+};
 
-const INTRO_DURATION = 1.6; // seconds per dot
+// Density ramp, light → heavy. Index 0 is used for the vapour halo.
+const RAMP = ['.', ':', '-', '=', '+', '*', '#', '%', '@'];
+const ROW_RATIO = 1.55; // rows are taller than columns, like a terminal
+
+const INTRO_DURATION = 1.6; // seconds per glyph
+const SCRAMBLE_RATE = 14; // glyph swaps per second while decoding
 const POINTER_RADIUS = 130;
 const POINTER_FORCE = 5200;
 const SPRING = 70;
@@ -112,6 +128,12 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let dots: Dot[] = [];
+  // Pre-rendered glyph sprites: atlas[colorIndex] holds every ramp glyph in a row.
+  let atlas: HTMLCanvasElement | null = null;
+  let cellW = 0;
+  let cellH = 0;
+  let PALETTE = currentPalette();
+  let atlasFont = 0;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -172,8 +194,10 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
       ? cy - clear.rh - CLOUD_HEIGHT * W * 0.82
       : cy - CLOUD_CENTER_Y * W;
 
-    spacing = Math.min(Math.max(W / 96, 6.5), 12.5);
+    spacing = Math.min(Math.max(W / 104, 7), 11.5);
     const s = spacing;
+    const sy = s * ROW_RATIO;
+    buildAtlas(s * ROW_RATIO * 0.98);
 
     // Clearing around the copy: a soft superellipse with a margin.
     const padX = s * 3.2;
@@ -183,16 +207,16 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
 
     const next: Dot[] = [];
     const cols = Math.ceil(W / s) + 6;
-    const rows = Math.ceil((CLOUD_HEIGHT * W) / s) + 6;
+    const rows = Math.ceil((CLOUD_HEIGHT * W) / sy) + 4;
     const gx0 = ox - 3 * s;
-    const gy0 = oy - 3 * s;
+    const gy0 = oy - 2 * sy;
     const top = oy + 0.04 * W;
     const bottom = oy + CLOUD_HEIGHT * W;
 
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
         const x = gx0 + i * s;
-        const y = gy0 + j * s;
+        const y = gy0 + j * sy;
         const sd = cloudSDF((x - ox) / W, (y - oy) / W) * W; // px, negative inside
 
         // Distance factor from the copy clearing (0 inside, 1 well outside).
@@ -205,7 +229,7 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
         const n = fbm(x / (s * 9), y / (s * 9));
         const seed = hash(i * 1.31 + 17, j * 2.77 + 5);
 
-        let r: number;
+        let v: number;
         let kind: Dot['kind'] = 0;
 
         if (sd < 0) {
@@ -213,22 +237,20 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
           const depth = -sd;
           const edge = smoothstep(0, s * 2.6, depth);
           const vertical = 0.45 + 0.55 * smoothstep(top, bottom, y);
-          let v = edge * (0.28 + 0.72 * n) * (0.55 + 0.45 * vertical);
-          v *= open;
-          if (v < 0.13) continue;
-          r = s * 0.44 * Math.min(1, v * 1.25);
+          v = edge * (0.28 + 0.72 * n) * (0.55 + 0.45 * vertical) * open;
+          if (v < 0.12) continue;
+          v = Math.min(1, v * 1.25);
           if (seed > 0.958) kind = (2 + Math.floor(hash(i, j) * 3)) as Dot['kind'];
         } else if (sd < s * 2.8) {
           // Just outside: sparse vapour flecks that soften the silhouette.
           const p = 0.42 * (1 - sd / (s * 2.8)) * open;
           if (seed > p) continue;
-          r = Math.max(0.7, s * 0.11);
+          v = 0;
           kind = 1;
         } else {
           continue;
         }
 
-        r = Math.max(r, 0.65);
 
         // Intro: dots rise like vapour and condense, rippling outward from the center.
         const ang = hash(i + 3.1, j + 9.7) * Math.PI * 2;
@@ -245,7 +267,7 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
           dy: 0,
           vx: 0,
           vy: 0,
-          r,
+          v,
           kind,
           delay: 0.05 + dist * 1.1 + hash(i * 0.7, j * 1.9) * 0.35,
           phase: hash(i * 3.3, j * 0.9) * Math.PI * 2,
@@ -266,6 +288,26 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
     });
   }
 
+  function buildAtlas(fontSize: number) {
+    atlasFont = fontSize;
+    PALETTE = currentPalette();
+    const fs = Math.round(fontSize * dpr);
+    cellW = Math.ceil(fs * 0.75);
+    cellH = Math.ceil(fs * 1.25);
+    atlas = atlas ?? document.createElement('canvas');
+    atlas.width = cellW * RAMP.length;
+    atlas.height = cellH * PALETTE.length;
+    const a = atlas.getContext('2d')!;
+    a.clearRect(0, 0, atlas.width, atlas.height);
+    a.font = `500 ${fs}px "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace`;
+    a.textAlign = 'center';
+    a.textBaseline = 'middle';
+    PALETTE.forEach((rgb, ci) => {
+      a.fillStyle = `rgb(${rgb})`;
+      RAMP.forEach((ch, gi) => a.fillText(ch, gi * cellW + cellW / 2, ci * cellH + cellH / 2));
+    });
+  }
+
   function step(now: number) {
     const dt = Math.min((now - last) / 1000, 1 / 30);
     last = now;
@@ -273,10 +315,6 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
 
     ctx!.clearRect(0, 0, width, height);
 
-    // Alpha-bucketed batches for the ink & halo dots; accents drawn individually.
-    const BUCKETS = 8;
-    const inkPaths = Array.from({ length: BUCKETS }, () => new Path2D());
-    const haloPaths = Array.from({ length: BUCKETS }, () => new Path2D());
     const R2 = POINTER_RADIUS * POINTER_RADIUS;
 
     for (const d of dots) {
@@ -312,30 +350,27 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
 
       const x = bx + d.dx;
       const y = by + d.dy;
-      const r = d.r * (1 + 0.16 * wave);
-      const alpha = p;
 
-      if (d.kind === 0 || d.kind === 1) {
-        const b = Math.min(BUCKETS - 1, Math.floor(alpha * BUCKETS));
-        const path = d.kind === 0 ? inkPaths[b] : haloPaths[b];
-        path.moveTo(x + r, y);
-        path.arc(x, y, r, 0, Math.PI * 2);
+      // Pick a glyph: density + travelling wave; scrambles while still decoding.
+      let g: number;
+      if (d.kind === 1) {
+        g = 0;
+      } else if (local < 1 && !reduceMotion) {
+        g = 1 + Math.floor(hash(d.phase, Math.floor(t * SCRAMBLE_RATE)) * (RAMP.length - 1));
       } else {
-        const tw = reduceMotion ? 1 : 0.55 + 0.45 * Math.sin(t * 1.8 + d.phase);
-        ctx!.fillStyle = `rgba(${COLORS.accents[d.kind - 2]}, ${alpha * tw})`;
-        ctx!.beginPath();
-        ctx!.arc(x, y, r * 1.1, 0, Math.PI * 2);
-        ctx!.fill();
+        const lvl = d.v + 0.13 * wave + 0.05 * Math.sin(t * 2.1 + d.phase);
+        g = Math.min(RAMP.length - 1, Math.max(1, Math.round(lvl * (RAMP.length - 1))));
       }
-    }
 
-    for (let b = 0; b < BUCKETS; b++) {
-      const a = (b + 1) / BUCKETS;
-      ctx!.fillStyle = `rgba(${COLORS.ink}, ${a})`;
-      ctx!.fill(inkPaths[b]);
-      ctx!.fillStyle = `rgba(${COLORS.halo}, ${a * 0.8})`;
-      ctx!.fill(haloPaths[b]);
+      const ci = d.kind === 0 ? 0 : d.kind === 1 ? 1 : d.kind;
+      let alpha = p;
+      if (d.kind === 1) alpha *= 0.75;
+      else if (d.kind >= 2 && !reduceMotion) alpha *= 0.6 + 0.4 * Math.sin(t * 1.8 + d.phase);
+
+      ctx!.globalAlpha = alpha;
+      ctx!.drawImage(atlas!, g * cellW, ci * cellH, cellW, cellH, x - cellW / dpr / 2, y - cellH / dpr / 2, cellW / dpr, cellH / dpr);
     }
+    ctx!.globalAlpha = 1;
 
     if (!reduceMotion && visible && !document.hidden) raf = requestAnimationFrame(step);
   }
@@ -360,6 +395,13 @@ export function mountParticleCloud(canvas: HTMLCanvasElement) {
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   document.documentElement.addEventListener('pointerleave', onPointerLeave);
   window.addEventListener('blur', onPointerLeave);
+
+  // Re-colour the glyphs when the theme toggle flips <html data-theme>.
+  new MutationObserver(() => {
+    if (!atlasFont) return;
+    buildAtlas(atlasFont);
+    start();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   let resizeTimer = 0;
   const ro = new ResizeObserver(() => {

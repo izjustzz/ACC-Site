@@ -2,6 +2,7 @@
 import Nav from './Nav.astro';
 import Sparkle from './Sparkle.astro';
 import ServiceStrip from './ServiceStrip.astro';
+import { JOIN_URL } from '../data/links';
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -25,7 +26,7 @@ import ServiceStrip from './ServiceStrip.astro';
         A student community for learning AWS, working on real projects, and getting certified -
         no experience required.
       </p>
-      <a class="cta" href="#join">
+      <a class="cta" href={JOIN_URL} target="_blank" rel="noopener noreferrer">
         <span>Start building</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"
           ><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg
@@ -34,9 +35,9 @@ import ServiceStrip from './ServiceStrip.astro';
     </div>
 
     <div class="meta meta-left">
-      <span>01 — Learn</span>
-      <span>02 — Build</span>
-      <span>03 — Certify</span>
+      <span>01 / Learn</span>
+      <span>02 / Build</span>
+      <span>03 / Certify</span>
     </div>
     <div class="meta meta-right">
       <span>Washington, DC</span>
@@ -63,11 +64,12 @@ import ServiceStrip from './ServiceStrip.astro';
     min-height: max(620px, calc(100svh - 2 * var(--frame)));
     border-radius: var(--radius-card);
     background:
-      radial-gradient(120% 80% at 50% 55%, #fff 0%, var(--card) 60%, #f4f5f4 100%);
+      radial-gradient(120% 80% at 50% 55%, var(--hero-hi) 0%, var(--card) 60%, var(--hero-lo) 100%);
     box-shadow:
       0 0 0 1px var(--card-edge),
-      0 30px 60px -40px rgba(11, 13, 18, 0.25);
+      0 30px 60px -40px var(--shadow);
     overflow: hidden;
+    overflow: clip; /* hidden still lets focus/clicks scroll it sideways */
     isolation: isolate;
   }
 
@@ -197,7 +199,7 @@ import ServiceStrip from './ServiceStrip.astro';
     padding: 0 22px 0 24px;
     border-radius: 999px;
     background: var(--ink);
-    color: #fff;
+    color: var(--on-ink);
     font-size: 14.5px;
     font-weight: 500;
     opacity: 0;
@@ -213,7 +215,7 @@ import ServiceStrip from './ServiceStrip.astro';
 
   .cta:hover {
     transform: translateY(-2px);
-    background: #1c2029;
+    background: var(--ink-hover);
   }
   .cta:hover svg {
     translate: 3px 0;

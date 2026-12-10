@@ -1,0 +1,164 @@
+---
+import type { Member } from '../data/team';
+
+interface Props {
+  member: Member;
+  index: number;
+}
+
+const { member, index } = Astro.props;
+const hasLink = member.linkedin && member.linkedin !== '#';
+const num = String(index).padStart(2, '0');
+const initials = member.name
+  .split(/\s+/)
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join('');
+---
+
+<article class="member">
+  <div class="portrait">
+    {member.photo ? (
+      <img src={member.photo} alt={`Portrait of ${member.name}`} loading="lazy" decoding="async" />
+    ) : (
+      <span class="initials" aria-hidden="true">{initials}</span>
+    )}
+    <span class="num">{num}</span>
+  </div>
+
+  <div class="body">
+    <h3>{member.name}</h3>
+    <p class="role">{member.role}</p>
+    {member.bio && <p class="bio">{member.bio}</p>}
+  </div>
+
+  <a
+    class="linkedin"
+    href={member.linkedin || '#'}
+    target={hasLink ? '_blank' : undefined}
+    rel={hasLink ? 'noopener noreferrer' : undefined}
+    aria-label={`${member.name} on LinkedIn`}
+  >
+    <span>LinkedIn</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"
+      ><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+    >
+  </a>
+</article>
+
+<style>
+  .member {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 12px;
+    background: var(--sunken);
+    box-shadow: inset 0 0 0 1px var(--card-edge);
+    overflow: hidden;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .initials {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink-muted);
+  }
+
+  .num {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    left: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+
+  .body {
+    flex: 1;
+    padding-top: 14px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: clamp(15px, 1.3vw, 17px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .role {
+    margin: 4px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  .bio {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .linkedin {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-top: 14px;
+    padding: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink-faint);
+    transition: border-color 0.2s;
+  }
+
+  .linkedin svg {
+    width: 13px;
+    height: 13px;
+    transition: translate 0.3s var(--ease-out);
+  }
+
+  .linkedin:hover {
+    border-color: var(--ink);
+  }
+  .linkedin:hover svg {
+    translate: 2px -2px;
+  }
+
+  @media (max-width: 560px) {
+    .bio {
+      font-size: 12.5px;
+    }
+  }
+</style>

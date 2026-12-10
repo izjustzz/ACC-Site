@@ -1,41 +1,92 @@
 ---
-// Links point at sections/pages that will exist later.
-const links = [
-  { label: 'About', href: '#about' },
-  { label: 'Events', href: '#events' },
-  { label: 'Team', href: '#team' },
-  { label: 'Resources', href: '#resources' },
-];
+import { JOIN_URL, NAV_LINKS, INSTAGRAM_URL } from '../data/links';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => href === path;
+const ext = (external?: boolean) =>
+  external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
-<header class="nav">
-  <a class="wordmark" href="/" aria-label="AWS Student Builder Group — home">
-    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-      <path
-        d="M10.5 22a5 5 0 0 1-.6-9.96A7 7 0 0 1 23.4 14 4 4 0 0 1 22 22h-4"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.4"
-        stroke-linecap="round"></path>
-    </svg>
+<header class="nav" data-nav>
+  <a class="wordmark" href="/" aria-label="AWS Student Builder Group home page">
+    <img class="mark" src="/brand/mark.png" alt="" width="28" height="28" />
     <span>Student Builder Group</span>
   </a>
 
-  <nav aria-label="Primary">
+  <nav class="links" aria-label="Primary">
     <ul>
-      {links.map((l) => (
-        <li><a href={l.href}>{l.label}</a></li>
+      {NAV_LINKS.map((l) => (
+        <li>
+          <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined} {...ext(l.external)}>
+            {l.label}
+          </a>
+        </li>
       ))}
     </ul>
   </nav>
 
-  <a class="pill" href="#join">Join</a>
+  <div class="actions">
+    <button class="theme-btn" type="button" aria-pressed="false" aria-label="Dark mode" data-theme-toggle>
+      <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"
+        ><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path></svg
+      >
+      <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"
+        ><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg
+      >
+    </button>
+    <a class="pill" href={JOIN_URL} target="_blank" rel="noopener noreferrer">Join</a>
+    <button
+      class="menu-btn"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+      data-menu-btn
+    >
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="menu" id="mobile-menu" data-menu>
+    <nav aria-label="Mobile">
+      <ul>
+        {NAV_LINKS.map((l) => (
+          <li>
+            <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined} {...ext(l.external)}>
+              <span>{l.label}</span>
+              {l.external && (
+                <svg viewBox="0 0 16 16" aria-hidden="true"
+                  ><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+                >
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-foot">
+      <a class="micro" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+        Instagram @gwubuilders
+      </a>
+      <button class="menu-theme micro" type="button" aria-pressed="false" data-theme-toggle>
+        <span class="to-dark">Dark mode</span><span class="to-light">Light mode</span>
+      </button>
+    </div>
+  </div>
 </header>
+
+<script>
+  import { mountNav } from '../scripts/nav';
+  document.querySelectorAll<HTMLElement>('[data-nav]').forEach(mountNav);
+  import { mountThemeToggles } from '../scripts/theme';
+  mountThemeToggles();
+</script>
 
 <style>
   .nav {
     position: relative;
-    z-index: 3;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -54,25 +105,36 @@ const links = [
   }
 
   .mark {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
+    display: block;
   }
 
   ul {
-    display: flex;
-    gap: clamp(18px, 2.6vw, 36px);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  nav a {
+  .links ul {
+    display: flex;
+    gap: clamp(18px, 2.6vw, 36px);
+  }
+
+  .links a {
     color: var(--ink-soft);
     transition: color 0.2s;
   }
 
-  nav a:hover {
+  .links a:hover,
+  .links a[aria-current='page'] {
     color: var(--ink);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .pill {
@@ -82,22 +144,186 @@ const links = [
     padding: 0 20px;
     border-radius: 999px;
     background: var(--ink);
-    color: #fff;
+    color: var(--on-ink);
     font-weight: 500;
     transition: transform 0.25s var(--ease-out), background 0.2s;
   }
 
   .pill:hover {
     transform: translateY(-1px);
-    background: #1c2029;
+    background: var(--ink-hover);
+  }
+
+  /* ---- Theme toggle ---- */
+  .theme-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ink-faint);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 0.2s, box-shadow 0.2s;
+  }
+  .theme-btn:hover {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink-muted);
+  }
+  .theme-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+  .theme-btn .sun,
+  :global([data-theme='dark']) .theme-btn .moon {
+    display: none;
+  }
+  :global([data-theme='dark']) .theme-btn .sun {
+    display: block;
+  }
+
+  /* ---- Mobile menu ---- */
+  .menu-btn {
+    display: none;
+    position: relative;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ink-faint);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .menu-btn span {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      translate 0.3s var(--ease-out),
+      rotate 0.3s var(--ease-out);
+  }
+  .menu-btn span:first-child {
+    translate: 0 -3px;
+  }
+  .menu-btn span:last-child {
+    translate: 0 3px;
+  }
+  .nav.open .menu-btn span:first-child {
+    translate: 0 0;
+    rotate: 45deg;
+  }
+  .nav.open .menu-btn span:last-child {
+    translate: 0 0;
+    rotate: -45deg;
+  }
+
+  .menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: var(--gutter);
+    right: var(--gutter);
+    padding: 6px 20px 16px;
+    border-radius: 16px;
+    background: var(--raised);
+    box-shadow:
+      0 0 0 1px var(--card-edge),
+      0 24px 48px -24px var(--shadow);
+  }
+
+  .nav.open .menu {
+    display: block;
+    animation: menu-in 0.28s var(--ease-out);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
+  .menu li + li {
+    border-top: 1px solid var(--ink-faint);
+  }
+
+  .menu nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .menu nav a[aria-current='page'] span {
+    color: var(--ink-muted);
+  }
+
+  .menu nav svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-muted);
+  }
+
+  .menu-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink-faint);
+    color: var(--ink-soft);
+  }
+  .menu-theme {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .menu-theme .to-light,
+  :global([data-theme='dark']) .menu-theme .to-dark {
+    display: none;
+  }
+  :global([data-theme='dark']) .menu-theme .to-light {
+    display: inline;
   }
 
   @media (max-width: 720px) {
     .nav {
       justify-content: space-between;
     }
-    nav {
+    .links {
       display: none;
+    }
+    .menu-btn {
+      display: block;
+    }
+    /* On phones the toggle lives in the menu instead. */
+    .actions .theme-btn {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav.open .menu {
+      animation: none;
+    }
+    .menu-btn span {
+      transition: none;
     }
   }
 </style>
