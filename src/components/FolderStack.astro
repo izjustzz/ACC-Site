@@ -1,0 +1,362 @@
+---
+/**
+ * A stack of bronze file folders, one per member. Tabs step across the width;
+ * clicking a tab (or the strip under it) opens that folder to show one line of
+ * details and a row of photos (portrait first). One folder is open at a time.
+ * Behaviour lives in src/scripts/folders.ts.
+ */
+import type { Member } from '../data/team';
+
+interface Props {
+  members: { m: Member; i: number }[];
+}
+
+const { members } = Astro.props;
+
+// Repeating patterns so neighbouring folders differ: tone, tab position, sheen position.
+const tones = ['std', 'deep', 'std', 'light', 'deep', 'light'];
+const tabAt = [0.04, 0.5, 0.92, 0.28, 0.72, 0.12];
+const sheenAt = ['30%', '62%', '18%', '74%', '40%', '55%'];
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const pad = (n: number) => String(n).padStart(2, '0');
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('');
+---
+
+<div class="stack" data-folders>
+  {
+    members.map(({ m, i }, k) => {
+      const id = slug(m.name);
+      const open = k === 0;
+      const hasLink = m.linkedin && m.linkedin !== '#';
+      return (
+        <section
+          class:list={['folder', { open }]}
+          id={id}
+          data-tone={tones[k % tones.length]}
+          style={`--p:${tabAt[k % tabAt.length]};--sx:${sheenAt[k % sheenAt.length]}`}
+        >
+          <span class="sheen" aria-hidden="true" />
+          <h3 class="tabwrap">
+            <button class="tab" type="button" id={`${id}-tab`} aria-expanded={String(open)} aria-controls={`${id}-body`}>
+              <span class="sheen" aria-hidden="true" />
+              <span class="name">{m.name}</span>
+            </button>
+          </h3>
+          <div class="strip" data-strip>
+            <span class="micro path">s3://team/{id}/</span>
+            <span class="micro">
+              {m.role} · {pad(i)}
+            </span>
+          </div>
+          <div class="body" id={`${id}-body`} role="region" aria-labelledby={`${id}-tab`} inert={!open}>
+            <div class="inner">
+              <div class="contents">
+                <p class="line">
+                  <span class="role">{m.role}</span>
+                  {m.major && <span>{m.major}</span>}
+                  {m.hometown && <span>{m.hometown}</span>}
+                  {m.quote && <q>{m.quote}</q>}
+                  {hasLink && (
+                    <a href={m.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on LinkedIn`}>
+                      LinkedIn ↗
+                    </a>
+                  )}
+                </p>
+                <div class="reel" tabindex={m.photos?.length ? 0 : undefined} aria-label={`Photos of ${m.name}`}>
+                  {m.photo ? (
+                    <img class="portrait" src={m.photo} alt={`Portrait of ${m.name}`} loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="portrait initials" aria-hidden="true">
+                      {initials(m.name)}
+                    </span>
+                  )}
+                  {m.photos?.map((ph) => (
+                    <img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+</div>
+
+<script>
+  import { mountFolders } from '../scripts/folders';
+  document.querySelectorAll<HTMLElement>('[data-folders]').forEach(mountFolders);
+</script>
+
+<style>
+  .stack {
+    --th: 40px;
+    --tw: 236px;
+    --reel: 172px;
+    --tabpath: path('M0 40C11 40 14 37 17 29L22 11C24 4 26 0 31 0H205C210 0 212 4 214 11L219 29C222 37 225 40 236 40Z');
+    padding-top: var(--th);
+  }
+
+  .folder {
+    --m1: var(--bronze-1);
+    --m2: var(--bronze-2);
+    --m3: var(--bronze-3);
+    --m4: var(--bronze-4);
+    --engrave: 0 var(--bronze-engrave-y) 0 var(--bronze-engrave);
+    position: relative;
+    scroll-margin-top: calc(var(--th) + 24px);
+    padding-bottom: var(--th);
+    color: var(--bronze-ink);
+    background: linear-gradient(180deg, var(--m2) 0, var(--m3) 46px, var(--m4) 100%);
+    box-shadow:
+      inset 0 1px 0 var(--bronze-edge),
+      0 -12px 24px -18px var(--bronze-drop);
+  }
+  .folder[data-tone='light'] {
+    --m1: var(--bronze-light-1);
+    --m2: var(--bronze-light-2);
+    --m3: var(--bronze-light-3);
+    --m4: var(--bronze-light-4);
+  }
+  .folder[data-tone='deep'] {
+    --m1: var(--bronze-deep-1);
+    --m2: var(--bronze-deep-2);
+    --m3: var(--bronze-deep-3);
+    --m4: var(--bronze-deep-4);
+  }
+  .folder:first-child {
+    border-radius: 6px 6px 0 0;
+  }
+  .folder:last-child {
+    padding-bottom: 20px;
+    border-radius: 0 0 8px 8px;
+  }
+
+  /* Satin sheen + faint brushed grain */
+  .sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        100deg,
+        transparent 0 calc(var(--sx) - 14%),
+        var(--bronze-sheen) var(--sx),
+        transparent calc(var(--sx) + 12%),
+        var(--bronze-shade) calc(var(--sx) + 22%),
+        transparent calc(var(--sx) + 34%),
+        var(--bronze-sheen-soft) calc(var(--sx) + 40%),
+        transparent calc(var(--sx) + 46%)
+      ),
+      repeating-linear-gradient(90deg, var(--bronze-grain-hi) 0 1px, var(--bronze-grain-lo) 1px 2px, transparent 2px 4px);
+  }
+
+  /* Tab */
+  .tabwrap {
+    position: absolute;
+    z-index: 1;
+    bottom: 100%;
+    left: calc((100% - var(--tw)) * var(--p));
+    width: var(--tw);
+    margin: 0;
+    filter: drop-shadow(0 -2px 3px var(--bronze-tab-drop));
+  }
+  .tab {
+    all: unset;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: var(--th);
+    padding-top: 5px;
+    clip-path: var(--tabpath);
+    background: linear-gradient(180deg, var(--m1), var(--m2));
+    color: var(--bronze-ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-shadow: var(--engrave);
+    cursor: pointer;
+    transition: transform 0.35s var(--ease-out);
+  }
+  .tab::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 31px;
+    right: 31px;
+    height: 1px;
+    background: var(--bronze-edge);
+  }
+  .name {
+    position: relative;
+  }
+  .tab:hover,
+  .open .tab {
+    transform: translateY(-3px);
+  }
+  .tabwrap:has(.tab:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  /* Closed strip */
+  .strip {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 46px;
+    padding: 0 clamp(16px, 2.6vw, 24px);
+    cursor: pointer;
+  }
+  .strip .micro {
+    opacity: 0.72;
+    text-shadow: var(--engrave);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Open body */
+  .body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.55s var(--ease-out);
+  }
+  .open .body {
+    grid-template-rows: 1fr;
+  }
+  .inner {
+    overflow: hidden;
+  }
+  .contents {
+    position: relative;
+    z-index: 1;
+    padding: 2px clamp(16px, 2.6vw, 24px) 18px;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .open .contents {
+    opacity: 1;
+    transition-delay: 0.1s;
+  }
+
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-shadow: var(--engrave);
+  }
+  .line > :not(.role, a) {
+    opacity: 0.7;
+  }
+  .line a {
+    margin-left: auto;
+    padding-bottom: 1px;
+    border-bottom: 1px solid currentColor;
+    transition: opacity 0.2s;
+  }
+  .line a:hover {
+    opacity: 0.7;
+  }
+  .line a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  /* Photo row: portrait first, then the member's own photos; scrolls sideways when full */
+  .reel {
+    display: flex;
+    gap: 8px;
+    height: var(--reel);
+    padding: 1px 1px 3px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .reel:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  .reel > * {
+    flex: none;
+    height: 100%;
+    width: auto;
+    border-radius: 3px;
+    scroll-snap-align: start;
+    object-fit: cover;
+    box-shadow:
+      0 0 0 1px var(--bronze-edge),
+      0 2px 6px -2px var(--bronze-drop);
+  }
+  .portrait {
+    aspect-ratio: 4 / 5;
+  }
+  .initials {
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    background: var(--bronze-sheen);
+  }
+
+  @media (max-width: 600px) {
+    .stack {
+      --th: 36px;
+      --tw: 172px;
+      --reel: 128px;
+      --tabpath: path('M0 36C10 36 12 33 15 26L19 10C21 4 23 0 27 0H145C149 0 151 4 153 10L157 26C160 33 162 36 172 36Z');
+    }
+    .tab {
+      font-size: 12.5px;
+    }
+    .tab::after {
+      left: 27px;
+      right: 27px;
+    }
+    .strip {
+      justify-content: flex-end;
+      height: 42px;
+    }
+    .strip .path {
+      display: none;
+    }
+    .line {
+      gap: 2px 14px;
+      font-size: 11.5px;
+    }
+    .line a {
+      margin-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab,
+    .body,
+    .contents {
+      transition: none;
+    }
+  }
+</style>

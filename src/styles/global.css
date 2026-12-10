@@ -27,6 +27,31 @@
   --green: #38ef7d;
   --teal: #2ed2a8;
 
+  /* Bronze file folders on the About page (three close tones, satin finish) */
+  --bronze-1: #fdfbf8;
+  --bronze-2: #e8e4de;
+  --bronze-3: #cec9c1;
+  --bronze-4: #b5afa6;
+  --bronze-light-1: #fffdfa;
+  --bronze-light-2: #f1ede7;
+  --bronze-light-3: #ddd8d0;
+  --bronze-light-4: #c8c2b9;
+  --bronze-deep-1: #efe9e1;
+  --bronze-deep-2: #d8d1c7;
+  --bronze-deep-3: #bcb4a8;
+  --bronze-deep-4: #a39b8f;
+  --bronze-ink: #262a30;
+  --bronze-engrave: rgba(255, 255, 255, 0.5);
+  --bronze-engrave-y: 1px;
+  --bronze-sheen: rgba(255, 255, 255, 0.22);
+  --bronze-sheen-soft: rgba(255, 255, 255, 0.08);
+  --bronze-shade: rgba(0, 0, 0, 0.035);
+  --bronze-grain-hi: rgba(255, 255, 255, 0.03);
+  --bronze-grain-lo: rgba(0, 0, 0, 0.015);
+  --bronze-edge: rgba(255, 255, 255, 0.35);
+  --bronze-drop: rgba(0, 0, 0, 0.4);
+  --bronze-tab-drop: rgba(0, 0, 0, 0.14);
+
   /* Type */
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -62,6 +87,22 @@
   --shadow: rgba(0, 0, 0, 0.6);
 
   --blue: #5b9cf0;
+
+  --bronze-1: #aaa49c;
+  --bronze-2: #8c867e;
+  --bronze-3: #6f6a63;
+  --bronze-4: #57534d;
+  --bronze-light-1: #b4aea6;
+  --bronze-light-2: #979189;
+  --bronze-light-3: #7a746d;
+  --bronze-light-4: #615c56;
+  --bronze-deep-1: #9a948c;
+  --bronze-deep-2: #7c766e;
+  --bronze-deep-3: #5f5a54;
+  --bronze-deep-4: #49453f;
+  --bronze-ink: #f4f6f8;
+  --bronze-engrave: rgba(0, 0, 0, 0.4);
+  --bronze-engrave-y: -1px;
 }
 
 /* ---------- Base ---------- */

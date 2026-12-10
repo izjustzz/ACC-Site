@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
-import MemberCard from '../components/MemberCard.astro';
+import FolderStack from '../components/FolderStack.astro';
 import ClosingBand from '../components/ClosingBand.astro';
 import { team } from '../data/team';
 import { JOIN_URL, INSTAGRAM_URL } from '../data/links';
@@ -31,10 +31,11 @@ const groups = team.map((g) => ({ ...g, members: g.members.map((m) => ({ m, i: +
     <div id="team">
       {groups.map((g) => (
         <section class="page-section" aria-label={g.label}>
-          <h2 class="board-heading">{g.label}</h2>
-          <div class="grid">
-            {g.members.map(({ m, i }) => <MemberCard member={m} index={i} />)}
-          </div>
+          <h2 class="board-heading">
+            <span>{g.label}</span>
+            <span class="micro hint">Open a folder</span>
+          </h2>
+          <FolderStack members={g.members} />
         </section>
       ))}
     </div>
@@ -82,6 +83,10 @@ const groups = team.map((g) => ({ ...g, members: g.members.map((m) => ({ m, i: +
   }
 
   .board-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
     margin: 0 0 clamp(18px, 2vw, 24px);
     padding-bottom: 12px;
     border-bottom: 1px solid var(--ink-faint);
@@ -90,15 +95,7 @@ const groups = team.map((g) => ({ ...g, members: g.members.map((m) => ({ m, i: +
     letter-spacing: -0.015em;
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 24px);
-  }
-
-  @media (max-width: 720px) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .hint {
+    color: var(--ink-muted);
   }
 </style>
